@@ -11,3 +11,18 @@ services:
       POSTGRES_PASSWORD: root_password
     volumes:
       - ./pgdata:/var/lib/postgresql/data
+    networks:
+      - network.dev
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis_cache
+    restart: unless-stopped
+    ports:
+      - "63790:6379"
+    networks:
+      - network.dev
+        
+networks:
+  network.dev:
+    driver: bridge

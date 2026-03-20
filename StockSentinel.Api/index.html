@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<body>
+<ul id="stockList"></ul>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+<script>
+    const connection = new signalR.HubConnectionBuilder()
+        .withUrl("http://localhost:5168/stock-hub")
+        .build();
+
+    connection.on("UpdateStockPrice", (data) => {
+        const li = document.createElement("li");
+        li.style.color = "green";
+        li.textContent = `📈 [Group Update] ${data.symbol}: ${data.price.toFixed(2)} KZT`;
+        document.getElementById("stockList").prepend(li);
+    });
+
+    connection.on("ReceiveMessage", (message) => {
+        console.log("Сообщение от сервера:", message);
+    });
+
+    connection.start()
+        .then(() => {
+            console.log("Connected!");
+            const symbolToWatch = "GOGL";
+            connection.invoke("JoinStockGroup", symbolToWatch)
+                .then(() => console.log(`Subscribed to ${symbolToWatch}`))
+                .catch(err => console.error("Subscription error: ", err));
+        })
+        .catch(err => console.error("Connection error: ", err));
+</script>
+</body>
+</html>
